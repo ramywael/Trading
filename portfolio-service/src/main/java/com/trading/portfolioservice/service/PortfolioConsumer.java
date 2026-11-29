@@ -31,11 +31,11 @@ public class PortfolioConsumer {
             String type = (String) payLoad.get("type");
 
 
-            int quantity = Integer.parseInt((String) payLoad.get("quantity"));
+            // JSON numbers arrive as Integer/Double, not String: a (String) cast would throw
+            int quantity = ((Number) payLoad.get("quantity")).intValue();
 
-            BigDecimal price = new BigDecimal(
-                    (String) payLoad.get("price")
-            );
+            // toString() first: new BigDecimal(String) keeps the exact value (valueOf(double) can add noise)
+            BigDecimal price = new BigDecimal(payLoad.get("price").toString());
 
 
             log.info("Updating Portfolio - user: {} {} x {} at {}", userId, symbol, quantity, price);
@@ -67,8 +67,10 @@ public class PortfolioConsumer {
 
         if (holding == null) {
             // First Time to Buy This Stock
+            holding = new Holding();
             holding.setUserId(userId);
-            holding.setCompanyName(symbol);
+            holding.setSymbol(symbol);
+            holding.setCompanyName(symbol); // ponytail: the event has no company name; add it to order.executed if needed
             holding.setQuantity(quantity);
             holding.setTotalInvested(BigDecimal.valueOf(quantity).multiply(price));
             holding.setAverageBuyPrice(price);
@@ -77,10 +79,12 @@ public class PortfolioConsumer {
 
             int newQuantity = holding.getQuantity() + quantity;
 
+            // old total + this purchase   e.g. 1500 + 10 x 170 = 3200
             BigDecimal newTotalInvested = holding.getTotalInvested()
-                    .multiply(BigDecimal.valueOf(quantity).multiply(price));
+                    .add(price.multiply(BigDecimal.valueOf(quantity)));
 
-            BigDecimal newAvgPrice = newTotalInvested.divide(newTotalInvested, 4, RoundingMode.HALF_UP);
+            // average = total paid / shares owned   e.g. 3200 / 20 = 160
+            BigDecimal newAvgPrice = newTotalInvested.divide(BigDecimal.valueOf(newQuantity), 4, RoundingMode.HALF_UP);
 
             holding.setAverageBuyPrice(newAvgPrice);
             holding.setQuantity(newQuantity);

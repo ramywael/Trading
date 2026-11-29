@@ -19,7 +19,7 @@ public class PortfolioController {
     @GetMapping("/me")
     public ResponseEntity<Map<String,Object>> getMyPortfolio(@RequestHeader("X-User-Id")  String userId){
 
-        return ResponseEntity.ok(PortfolioService.getUserPortfolio(userId));
+        return ResponseEntity.ok(portfolioService.getPortfolio(userId));
     }
 
 
@@ -31,9 +31,9 @@ public class PortfolioController {
      */
 
     @GetMapping("/{userId}")
-    public ResponseEntity<Map<String,Object>> getMyPortfolio(@PathVariable String userId){
+    public ResponseEntity<Map<String,Object>> getUserPortfolio(@PathVariable String userId){
 
-        return ResponseEntity.ok(PortfolioService.getUserPortfolio(userId));
+        return ResponseEntity.ok(portfolioService.getPortfolio(userId));
     }
 
 

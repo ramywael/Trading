@@ -134,7 +134,7 @@ public class OrderService {
         orderEvent.put("symbol", order.getSymbol());
         orderEvent.put("status", order.getOrderStatus().name());
         orderEvent.put("price", order.getPrice());
-        orderEvent.put("Quantity", order.getQuantity());
+        orderEvent.put("quantity",order.getQuantity());
         orderEvent.put("totalAmount", order.getTotalAmount());
         if (failedReason != null) orderEvent.put("reason", order.getFailedReason());
 
