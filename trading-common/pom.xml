@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Shared INFRASTRUCTURE library (error format, exceptions, handlers). A plain jar, not a runnable app.
+  Never put domain classes here (entities, DTOs): every service would then have to change together.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+
+	<parent>
+		<groupId>com.trading</groupId>
+		<artifactId>trading-lab</artifactId>
+		<version>0.0.1-SNAPSHOT</version>
+		<relativePath>../pom.xml</relativePath>
+	</parent>
+
+	<artifactId>trading-common</artifactId>
+	<name>trading-common</name>
+	<description>Shared error handling for the Trading Lab services</description>
+	<!-- packaging defaults to jar; no spring-boot-maven-plugin, so it stays importable -->
+
+	<!--
+	  optional = compile against it, but don't add it to the services that use this library.
+	  Each part of the library is switched on with @ConditionalOnClass only in services that
+	  have that library themselves (e.g. the Feign decoder only where Feign is present).
+	-->
+	<dependencies>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-webmvc</artifactId>
+			<optional>true</optional>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.cloud</groupId>
+			<artifactId>spring-cloud-starter-openfeign</artifactId>
+			<optional>true</optional>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.kafka</groupId>
+			<artifactId>spring-kafka</artifactId>
+			<optional>true</optional>
+		</dependency>
+	</dependencies>
+
+</project>

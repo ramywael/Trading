@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Root POM: it is both the PARENT and the AGGREGATOR of every module.
+
+  - Parent:     each module has <parent>trading-lab</parent> and inherits the versions,
+                properties and build config below, so they live in ONE place.
+  - Aggregator: <modules> lets one "mvn install" from this folder build everything.
+                Maven builds trading-common first because the services depend on it.
+
+  Chain: spring-boot-starter-parent -> trading-lab (this file) -> each service / trading-common
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+
+	<!-- The ONLY place the Spring Boot version lives -->
+	<parent>
+		<groupId>org.springframework.boot</groupId>
+		<artifactId>spring-boot-starter-parent</artifactId>
+		<version>4.1.2</version>
+		<relativePath/> <!-- lookup parent from repository -->
+	</parent>
+
+	<groupId>com.trading</groupId>
+	<artifactId>trading-lab</artifactId>
+	<version>0.0.1-SNAPSHOT</version>
+	<packaging>pom</packaging> <!-- builds nothing itself -->
+	<name>trading-lab</name>
+	<description>Parent and aggregator for the Trading Lab microservices</description>
+
+	<modules>
+		<module>trading-common</module>
+		<module>user-service</module>
+		<module>market-data-service</module>
+		<module>order-service</module>
+		<module>portfolio-service</module>
+		<module>notification-service</module>
+		<module>api-gateway</module>
+	</modules>
+
+	<properties>
+		<java.version>17</java.version>
+		<spring-cloud.version>2025.1.4</spring-cloud.version>
+		<jjwt.version>0.12.6</jjwt.version>
+	</properties>
+
+	<!--
+	  VERSIONS ONLY. A module still has to list the dependency (without <version>) to get it:
+	  notification-service does not get Feign just because the Spring Cloud BOM is here.
+	-->
+	<dependencyManagement>
+		<dependencies>
+			<dependency>
+				<groupId>org.springframework.cloud</groupId>
+				<artifactId>spring-cloud-dependencies</artifactId>
+				<version>${spring-cloud.version}</version>
+				<type>pom</type>
+				<scope>import</scope>
+			</dependency>
+			<dependency>
+				<groupId>com.trading</groupId>
+				<artifactId>trading-common</artifactId>
+				<version>${project.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>io.jsonwebtoken</groupId>
+				<artifactId>jjwt-api</artifactId>
+				<version>${jjwt.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>io.jsonwebtoken</groupId>
+				<artifactId>jjwt-impl</artifactId>
+				<version>${jjwt.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>io.jsonwebtoken</groupId>
+				<artifactId>jjwt-jackson</artifactId>
+				<version>${jjwt.version}</version>
+			</dependency>
+		</dependencies>
+	</dependencyManagement>
+
+	<!-- Added to EVERY module: keep this list to what really every module uses -->
+	<dependencies>
+		<dependency>
+			<groupId>org.projectlombok</groupId>
+			<artifactId>lombok</artifactId>
+			<optional>true</optional>
+		</dependency>
+	</dependencies>
+
+	<build>
+		<plugins>
+			<!-- Lombok's annotation processor for main and test code, once for all modules -->
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-compiler-plugin</artifactId>
+				<configuration>
+					<annotationProcessorPaths>
+						<path>
+							<groupId>org.projectlombok</groupId>
+							<artifactId>lombok</artifactId>
+						</path>
+					</annotationProcessorPaths>
+				</configuration>
+			</plugin>
+			<!--
+			  NOT spring-boot-maven-plugin: anything listed here runs in every module, and it would turn
+			  trading-common into a fat jar (classes under BOOT-INF/) that no service can import.
+			  Each runnable service declares it in its own pom.
+			-->
+		</plugins>
+	</build>
+
+</project>
