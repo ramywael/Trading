@@ -1,9 +1,6 @@
 package com.trading.userservice.controller;
 
-import com.trading.userservice.dto.AuthResponse;
-import com.trading.userservice.dto.LoginRequest;
-import com.trading.userservice.dto.RegisterRequest;
-import com.trading.userservice.dto.UserResponse;
+import com.trading.userservice.dto.*;
 import com.trading.userservice.service.UserService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -59,6 +56,18 @@ public class UserController {
         return  ResponseEntity.ok(userService.addFunds(userId,amount));
     }
 
+    // Called From the Front
+    @PostMapping("/refresh")
+    public ResponseEntity<AuthResponse> refresh(@Valid @RequestBody RefreshTokenRequest request){
+        return ResponseEntity.ok(userService.refreshToken(request.getRefreshToken()));
+    }
+
+
+    @PostMapping("/logout")
+    public ResponseEntity<Void> logOut(@Valid @RequestBody RefreshTokenRequest request){
+        userService.logOut(request.getRefreshToken());
+        return ResponseEntity.noContent().build();
+    }
 
     @PostMapping("/{userId}/funds/deduct")
     public ResponseEntity<UserResponse> deductMoney(

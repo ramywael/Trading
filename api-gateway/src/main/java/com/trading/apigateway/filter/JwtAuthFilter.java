@@ -97,7 +97,9 @@ public class JwtAuthFilter extends AbstractGatewayFilterFactory<JwtAuthFilter.Co
     // would also skip the JWT check.
     private static final List<String> PUBLIC_PATHS = List.of(
             "/api/v1/users/register",
-            "/api/v1/users/login");
+            "/api/v1/users/login",
+            "/api/v1/users/refresh",   // called when the access token has ALREADY expired
+            "/api/v1/users/logout");   // must work even with an expired access token
     private static final List<String> PUBLIC_PREFIXES = List.of(
             "/actuator/health",
             "/ws/");

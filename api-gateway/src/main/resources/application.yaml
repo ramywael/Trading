@@ -13,9 +13,9 @@ spring:
             - id: user-service
               uri: ${USER_SERVICE_URL:http://localhost:8080}
               predicates:
-                - Path=/api/v1/users/register,/api/v1/users/login,/api/v1/users/me
+                - Path=/api/v1/users/register,/api/v1/users/login,/api/v1/users/refresh,/api/v1/users/logout,/api/v1/users/me
               filters:
-                - JwtAuthFilter      # skips /register and /login itself (isPublicEndpoint)
+                - JwtAuthFilter      # skips register/login/refresh/logout itself (isPublicEndpoint)
 
             - id: market-data-service
               uri: ${MARKET_SERVICE_URL:http://localhost:8082}
