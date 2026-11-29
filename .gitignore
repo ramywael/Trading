@@ -1,0 +1,6 @@
+# Build output of every module (services and trading-common)
+target/
+
+# IntelliJ
+.idea/
+*.iml
