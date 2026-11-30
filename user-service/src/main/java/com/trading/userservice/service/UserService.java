@@ -1,10 +1,12 @@
 package com.trading.userservice.service;
 
+import com.trading.common.exception.BusinessException;
 import com.trading.userservice.dto.AuthResponse;
 import com.trading.userservice.dto.LoginRequest;
 import com.trading.userservice.dto.RegisterRequest;
 import com.trading.userservice.dto.UserResponse;
 import com.trading.userservice.entity.User;
+import com.trading.userservice.exception.UserErrorCode;
 import com.trading.userservice.repository.UserRepository;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
@@ -15,11 +17,9 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.StringRedisTemplate;
-import org.springframework.http.HttpStatus;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
 
 import javax.crypto.SecretKey;
 import java.math.BigDecimal;
@@ -69,9 +69,7 @@ public class UserService {
 
         //Check If User Exists or not
         if (userRepository.existsByEmail(registerRequest.getEmail())) {
-            throw new RuntimeException(
-                    "Email Already Registered" + registerRequest.getEmail()
-            );
+            throw new BusinessException(UserErrorCode.EMAIL_ALREADY_EXISTS, registerRequest.getEmail());
         }
 
         User user = new User();
@@ -127,12 +125,13 @@ public class UserService {
         try {
             claims = parseToken(token);
         } catch (JwtException | IllegalArgumentException e) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid or expired refresh token");
+            
+            throw new BusinessException(UserErrorCode.INVALID_REFRESH_TOKEN);
         }
 
         // 2. Only refresh tokens are accepted here (the gateway accepts only access tokens)
         if (!Objects.equals(claims.get("type", String.class), "refresh")) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Not a refresh token");
+            throw new BusinessException(UserErrorCode.INVALID_REFRESH_TOKEN);
         }
 
 
@@ -148,7 +147,7 @@ public class UserService {
             // this token was already used (or logged out / revoked) → someone may have a copy
             log.warn("Refresh token reuse detected for user {}", userId);
             revokeAll(userId);
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Refresh token already used");
+            throw new BusinessException(UserErrorCode.REFRESH_TOKEN_REUSED);
         }
 
         // Used up: also take it out of the user's list
@@ -156,7 +155,7 @@ public class UserService {
 
         // 3. The refresh token has no email, so load the user (also blocks deleted users)
         User user = userRepository.findById(claims.getSubject())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "User not found"));
+                .orElseThrow(() -> new BusinessException(UserErrorCode.INVALID_REFRESH_TOKEN)); // deleted user: back to login
 
         // 4. New pair of tokens
         String accessToken = generateAccessToken(user.getId(), user.getEmail());
@@ -303,7 +302,7 @@ public class UserService {
 
     public UserResponse addFunds(String userId, BigDecimal amount) {
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException("User not found :" + userId));
+                .orElseThrow(() -> new BusinessException(UserErrorCode.USER_NOT_FOUND, userId));
 
         user.setWalletBalance(user.getWalletBalance().add(amount));
 
@@ -330,7 +329,7 @@ public class UserService {
 
     public UserResponse creditFunds(String userId, BigDecimal amount) {
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException("User not found :" + userId));
+                .orElseThrow(() -> new BusinessException(UserErrorCode.USER_NOT_FOUND, userId));
 
         user.setWalletBalance(user.getWalletBalance().add(amount));
 
@@ -356,11 +355,11 @@ public class UserService {
 
     public UserResponse deductMoney(String userId, BigDecimal amount) {
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException("User not found :" + userId));
+                .orElseThrow(() -> new BusinessException(UserErrorCode.USER_NOT_FOUND, userId));
 
 
         if (user.getWalletBalance().compareTo(amount) < 0) {
-            throw new RuntimeException("Insufficient Wallet Balance");
+            throw new BusinessException(UserErrorCode.INSUFFICIENT_BALANCE, amount, user.getWalletBalance());
         }
 
 
@@ -391,11 +390,11 @@ public class UserService {
         log.info("login attempt : {}", loginRequest.getEmail());
 
         User user = userRepository.findByEmail(loginRequest.getEmail()).orElseThrow(
-                () -> new RuntimeException("User Not Found" + loginRequest.getEmail()));
+                () -> new BusinessException(UserErrorCode.INVALID_CREDENTIALS)); // same as wrong password: don't reveal which emails exist
 
 
         if (!passwordEncoder.matches(loginRequest.getPassword(), user.getPassword())) {
-            throw new RuntimeException("Invalid Credentials");
+            throw new BusinessException(UserErrorCode.INVALID_CREDENTIALS);
         }
 
         log.info("login successfully : {}", user.getId());
@@ -423,7 +422,7 @@ public class UserService {
     public UserResponse getUserById(String userId) {
 
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException("User not found :" + userId));
+                .orElseThrow(() -> new BusinessException(UserErrorCode.USER_NOT_FOUND, userId));
 
         return mapToResponse(user);
 
