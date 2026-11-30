@@ -2,6 +2,11 @@ spring:
   application:
     name: user-service
 
+  # Machine-specific values (e.g. your DB password) go in application-local.yaml,
+  # which is gitignored. "optional:" = start normally when the file is missing.
+  config:
+    import: optional:classpath:application-local.yaml
+
   datasource:
     url: jdbc:postgresql://localhost:5432/user_db
     username: postgres

@@ -4,3 +4,6 @@ target/
 # IntelliJ
 .idea/
 *.iml
+
+# Machine-specific config (passwords): see spring.config.import in each application.yaml
+application-local.yaml
