@@ -1,0 +1,22 @@
+# Local infrastructure for running the services on your machine.
+# PostgreSQL is NOT here: it runs natively (Windows service, port 5432).
+#
+#   docker compose up -d     start Kafka + Redis in the background
+#   docker compose ps        check they are running
+#   docker compose down      stop them (data is thrown away: fine for testing)
+
+services:
+
+  kafka:
+    image: apache/kafka:3.9.1      # single node, KRaft mode (no ZooKeeper needed)
+    container_name: trading-kafka
+    ports:
+      - "9092:9092"                # services connect to localhost:9092 (their default)
+    # The image's default config already listens on 9092 and auto-creates topics
+    # (order.executed, order.failed...) the first time a service uses them.
+
+  redis:
+    image: redis:7.4-alpine
+    container_name: trading-redis
+    ports:
+      - "6379:6379"                # user-service and market-data-service use localhost:6379
