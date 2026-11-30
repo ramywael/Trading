@@ -1,0 +1,24 @@
+# 02 · Error handling: step status
+
+**Goal:** one error contract in every service. ProblemDetail (RFC 9457) plus an `errorCodeName` field, built in `trading-common`.
+
+| Step | What | State |
+|---|---|---|
+| 1 | Root parent/aggregator pom, `trading-common` module | Done (73c058e) |
+| 2 | `ErrorCode`, `CommonErrorCode`, `BusinessException` | Done (f6720b6) |
+| 3 | `GlobalExceptionHandler` | Done (3f61b6b) |
+| 4 | Auto-configuration (`.imports` file) | Done (f0d3ffb) |
+| 5 | user-service `UserErrorCode` | Done (65c63c1); **tested in Postman** |
+| 6 | Feign `ErrorDecoder` + `RemoteServiceException` | **Next**; see [04](04-step6-feign-plan.md) |
+| 7 | Kafka `DefaultErrorHandler` + dead-letter topic | Later |
+| 8 | Gateway errors in the same JSON shape | Later |
+| 9 | Tests | Later |
+| 10 | i18n (optional) | Later |
+
+**Response shape:**
+```json
+{ "status": 409, "title": "Conflict", "detail": "Email x is already registered",
+  "instance": "/api/v1/users/register", "errorCodeName": "EMAIL_ALREADY_EXISTS" }
+```
+
+The design is in [03](03-error-handling-design.md), open issues are in [07](07-known-issues.md), and the full explanations are in the Claude Doc "Error Handling (trading-common)" tab.
