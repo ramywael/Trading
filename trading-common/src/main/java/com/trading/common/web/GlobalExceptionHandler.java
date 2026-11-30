@@ -92,15 +92,15 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     }
 
 
-    @Override
-    protected @Nullable ResponseEntity<Object> handleExceptionInternal(Exception ex, @Nullable Object body, HttpHeaders headers, HttpStatusCode statusCode, WebRequest request) {
-
-        if (body instanceof ProblemDetail problemDetail && problemDetail.getProperties() == null) {
-            HttpStatus status = HttpStatus.resolve(statusCode.value());
-            problemDetail.setProperty(ERROR_CODE_Name, status != null ? status.name() : "HTTP_" + statusCode.value());
-        }
-        return super.handleExceptionInternal(ex, body, headers, statusCode, request);
-    }
+//    @Override
+//    protected @Nullable ResponseEntity<Object> handleExceptionInternal(Exception ex, @Nullable Object body, HttpHeaders headers, HttpStatusCode statusCode, WebRequest request) {
+//
+//        if (body instanceof ProblemDetail problemDetail && problemDetail.getProperties() == null) {
+//            HttpStatus status = HttpStatus.resolve(statusCode.value());
+//            problemDetail.setProperty(ERROR_CODE_Name, status != null ? status.name() : "HTTP_" + statusCode.value());
+//        }
+//        return super.handleExceptionInternal(ex, body, headers, statusCode, request);
+//    }
 
     private ProblemDetail problem(ErrorCode errorCode, String detail) {
         ProblemDetail body = ProblemDetail.forStatusAndDetail(errorCode.statusCode(), detail);
