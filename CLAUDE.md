@@ -4,17 +4,18 @@ Spring Boot microservices learning project. Notes: `docs/notes/`. **Read only th
 
 | File | Topic |
 |---|---|
-| `01-project-overview.md` | Modules, ports, databases, topics |
+| `01-project-overview.md` | Modules, ports, DBs, topics |
 | `02-error-handling-status.md` | Steps 1–10 and the **current step** |
-| `03-error-handling-design.md` | Classes and rules of Steps 1–5 |
+| `03-error-handling-design.md` | Steps 1–5 classes and rules |
 | `04-step6-feign.md` | Step 6: Feign error decoder |
-| `05-local-environment.md` | Docker, Postgres, local config |
-| `06-testing-postman.md` | Manual tests, expected codes |
+| `05-local-environment.md` | Docker, Postgres, config |
+| `06-testing-postman.md` | Manual tests |
 | `07-known-issues.md` | Bugs, clean-ups, parked ideas |
 | `08-decisions.md` | Design decisions and why |
 | `09-patterns-adapter-autoconfig.md` | Adapter, ACL, auto-config |
 | `10-step7-kafka-ticket.md` | Step 7 ticket: retries + DLT |
 | `11-kafka-concepts-qa.md` | Topic, partition, idempotency, Q&A |
+| `12-step7-strategy-autoconfig.md` | Strategy, auto-config rule, test |
 
 ## How the user works
 - They build the code; explain steps, write code only on request.

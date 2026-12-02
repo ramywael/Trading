@@ -1,2 +1,3 @@
 com.trading.common.web.WebExceptionAutoConfiguration
 com.trading.common.feign.FeignErrorAutoConfiguration
+com.trading.common.kafka.KafkaErrorAutoConfiguration

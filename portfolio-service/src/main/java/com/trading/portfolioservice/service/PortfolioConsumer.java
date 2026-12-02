@@ -24,30 +24,24 @@ public class PortfolioConsumer {
 
     @KafkaListener(topics = "order.executed")
     public void consumeOrderExecuted(@Payload Map<String, Object> payLoad) {
-
-        try {
-            String symbol = (String) payLoad.get("symbol");
-            String userId = (String) payLoad.get("userId");
-            String type = (String) payLoad.get("type");
+        String symbol = (String) payLoad.get("symbol");
+        String userId = (String) payLoad.get("userId");
+        String type = (String) payLoad.get("type");
 
 
-            // JSON numbers arrive as Integer/Double, not String: a (String) cast would throw
-            int quantity = ((Number) payLoad.get("quantity")).intValue();
+        // JSON numbers arrive as Integer/Double, not String: a (String) cast would throw
+        int quantity = ((Number) payLoad.get("quantity")).intValue();
 
-            // toString() first: new BigDecimal(String) keeps the exact value (valueOf(double) can add noise)
-            BigDecimal price = new BigDecimal(payLoad.get("price").toString());
+        // toString() first: new BigDecimal(String) keeps the exact value (valueOf(double) can add noise)
+        BigDecimal price = new BigDecimal(payLoad.get("price").toString());
 
 
-            log.info("Updating Portfolio - user: {} {} x {} at {}", userId, symbol, quantity, price);
+        log.info("Updating Portfolio - user: {} {} x {} at {}", userId, symbol, quantity, price);
 
-            if (type.equalsIgnoreCase("buy")) {
-                addHolding(userId, price, symbol, quantity);
-            } else if (type.equalsIgnoreCase("sell")) {
-                removeHolding(userId, symbol, quantity);
-            }
-
-        } catch (Exception e) {
-            log.error("Failed Updating Portfolio : {}",e.getMessage());
+        if (type.equalsIgnoreCase("buy")) {
+            addHolding(userId, price, symbol, quantity);
+        } else if (type.equalsIgnoreCase("sell")) {
+            removeHolding(userId, symbol, quantity);
         }
 
     }

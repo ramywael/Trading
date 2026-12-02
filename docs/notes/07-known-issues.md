@@ -2,7 +2,6 @@
 
 **Error handling clean-ups** (`trading-common`):
 - `ProblemDetailErrorDecoder`: catch `IOException` and `JacksonException`, not `Exception`.
-- `RemoteServiceException(ErrorCode)` could take `RemoteErrorCode`.
 - `"errorCodeName"`: one shared constant for the handler and the decoder.
 - `GlobalExceptionHandler`:
   - rename `ERROR_CODE_Name` to `ERROR_CODE_NAME`
@@ -12,10 +11,11 @@
 - `BusinessException`: `errorCode;;` has an extra `;`.
 
 **Not done yet:**
+- DLT stores bad JSON as base64 (JSON serializer wraps `byte[]`).
 - **TL-8:** order-service credits a SELL without checking holdings (see [10](10-step7-kafka-ticket.md)).
 - Kafka consumers aren't idempotent: dedupe by `orderId`.
 - order-service's own errors (`"Order Not Found"` is a `RuntimeException`) need an `OrderErrorCode`.
-- market-data, portfolio and notification don't use `trading-common` yet.
+- market-data doesn't use `trading-common` yet.
 - `/orders/my-orders` should be paginated (a `Slice`) because it grows forever. `/stocks/list` should not, because it's small and fixed.
 - The order flow across services needs a **Saga** (compensate with `addMoney`) plus an **outbox** for Kafka events. Neither is built.
 - Also missing: rate limiting, trading hours, profiles, tests.

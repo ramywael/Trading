@@ -28,11 +28,16 @@ spring:
       group-id: portfolio-service
       auto-offset-reset: earliest
       key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
-      value-deserializer: org.springframework.kafka.support.serializer.JacksonJsonDeserializer
+      # Wraps the JSON deserializer: bad JSON becomes an error the handler sends to the DLT, not an endless loop
+      value-deserializer: org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
       properties:
+        spring.deserializer.value.delegate.class: org.springframework.kafka.support.serializer.JacksonJsonDeserializer
         # Producers send plain Maps: ignore their type header and read every event as a Map
         spring.json.use.type.headers: false
         spring.json.value.default.type: java.util.LinkedHashMap
+    # Writing a failed event to <topic>-dlt is producing: events are Maps, so write JSON
+    producer:
+      value-serializer: org.springframework.kafka.support.serializer.JacksonJsonSerializer
 
   cloud:
     openfeign:

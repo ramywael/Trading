@@ -17,24 +17,17 @@ public class NotificationService {
 
     @KafkaListener(topics = "order.executed")
     public void consumeOrderExecuted(@Payload Map<String, Object> payLoad) {
-
-        try {
-            String type = (String) payLoad.get("type");
-            String userId = (String) payLoad.get("userId");
-            String symbol = (String) payLoad.get("symbol");
-            Object price = payLoad.get("price");
-            Object quantity = payLoad.get("quantity");
-            Object totalAmount = payLoad.get("totalAmount");
+        String type = (String) payLoad.get("type");
+        String userId = (String) payLoad.get("userId");
+        String symbol = (String) payLoad.get("symbol");
+        Object price = payLoad.get("price");
+        Object quantity = payLoad.get("quantity");
+        Object totalAmount = payLoad.get("totalAmount");
 
 
-            sendMessage(userId
-                    , type.equalsIgnoreCase("buy") ? "ORDER-EXECUTED-BUY" : "ORDER-EXECUTED-SELL"
-                    , String.format("%s %s shares of %s at %s. Total %s", type, quantity, symbol, price, totalAmount));
-
-
-        } catch (Exception ex) {
-            log.error("Error : {}", ex.getMessage());
-        }
+        sendMessage(userId
+                , type.equalsIgnoreCase("buy") ? "ORDER-EXECUTED-BUY" : "ORDER-EXECUTED-SELL"
+                , String.format("%s %s shares of %s at %s. Total %s", type, quantity, symbol, price, totalAmount));
 
 
     }
@@ -42,33 +35,22 @@ public class NotificationService {
 
     @KafkaListener(topics = "order.failed")
     public void consumeOrderFailed(@Payload Map<String, Object> payLoad) {
-        try {
-            String userId = (String) payLoad.get("userId");
-            String symbol = (String) payLoad.get("symbol");
-            String reason = (String) payLoad.get("reason");
+        String userId = (String) payLoad.get("userId");
+        String symbol = (String) payLoad.get("symbol");
+        String reason = (String) payLoad.get("reason");
 
-            sendMessage(userId, "Order Failed", String.format("Your Order for %s failed. Reason: %s", symbol, reason));
-        } catch (Exception ex) {
-            log.error("Error : {}", ex.getMessage());
-
-        }
+        sendMessage(userId, "Order Failed", String.format("Your Order for %s failed. Reason: %s", symbol, reason));
     }
 
 
     @KafkaListener(topics = "user.registered")
     public void consumeUserRegistered(@Payload Map<String,Object> payLoad){
-        try {
-            String userId = (String) payLoad.get("userId");
-            String firstName = (String) payLoad.get("firstName");
-            Object walletBalance=payLoad.get("walletBalance");
+        String userId = (String) payLoad.get("userId");
+        String firstName = (String) payLoad.get("firstName");
+        Object walletBalance=payLoad.get("walletBalance");
 
 
-            sendMessage(userId,"Welcome To Stock Trading Platform",String.format("Welcome %s! %s added to your balance",firstName,walletBalance));
-
-        } catch (Exception ex) {
-            log.error("Error : {}", ex.getMessage());
-
-        }
+        sendMessage(userId,"Welcome To Stock Trading Platform",String.format("Welcome %s! %s added to your balance",firstName,walletBalance));
     }
 
     private void sendMessage(String userId, String title, String message) {

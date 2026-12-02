@@ -1,4 +1,4 @@
-# 10 · Step 7 ticket TL-7: consumers lose events
+# 10 · Step 7 ticket TL-7: consumers lose events (Done)
 
 **Problem:** the `@KafkaListener`s (portfolio, notification) catch and only log, so Kafka commits the offset and the event is lost.
 

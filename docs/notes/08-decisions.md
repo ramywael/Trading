@@ -9,8 +9,8 @@
   - Return values are for decisions the caller acts on (fill status, fraud verdict).
 - **No transaction filter or middleware:** a transaction is one use case (`@Transactional` on the service), not one HTTP request. A filter can't roll back another service's database.
 - **Across services:** use a Saga with compensating actions, plus an outbox, never a distributed transaction.
-- **401 vs 403:** 401 "Unauthorized" really means unauthenticated. 403 means authenticated but not allowed.
-- **Pagination:** only for unbounded lists.
+- **401 vs 403:** 401 = unauthenticated; 403 = not allowed. Paginate only unbounded lists.
 - **trading-common:** infrastructure only, never entities or DTOs. Its dependencies are `optional`. Never put `spring-boot-maven-plugin` in it.
-- **Secrets:** never commit them. Local values go in the gitignored `application-local.yaml`.
+- **Secrets:** never commit; use the gitignored `application-local.yaml`.
+- **Kafka:** retry 3 times, then the DLT (`<topic>-dlt`, shared by groups); no `@RetryableTopic` (keeps order).
 - **One error code per different client reaction.**
