@@ -25,4 +25,4 @@ Through the gateway at `http://localhost:8000`, use Bearer `{{accessToken}}` and
 | The same order with quantity 1000000 | FAILED with raw Feign text; this is the Step 6 problem |
 | GET `/api/v1/portfolio/me` | Holdings |
 
-Order tests need the `OrderRequest` fix first; see [07](07-known-issues.md).
+After Step 6, the failed order should show `"Insufficient balance: needed …, available …"`.

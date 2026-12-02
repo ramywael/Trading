@@ -1,9 +1,11 @@
 # 07 · Known issues and to-dos
 
-**Blocking:**
-- `order-service` `OrderRequest.orderType` (an enum) has `@NotBlank`. Every order then fails with a 500. Change it to `@NotNull`.
+**Fixed:** `OrderRequest.orderType` now uses `@NotNull`.
 
 **Error handling clean-ups** (`trading-common`):
+- `ProblemDetailErrorDecoder`: catch `IOException` and `JacksonException` instead of `Exception`. Explain the empty catch in a comment.
+- `RemoteServiceException(ErrorCode)` could take `RemoteErrorCode`.
+- `"errorCodeName"`: one shared constant for the handler and the decoder.
 - `GlobalExceptionHandler`:
   - rename `ERROR_CODE_Name` to `ERROR_CODE_NAME`
   - delete the commented-out `handleExceptionInternal`

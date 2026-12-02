@@ -1,1 +1,2 @@
 com.trading.common.web.WebExceptionAutoConfiguration
+com.trading.common.feign.FeignErrorAutoConfiguration

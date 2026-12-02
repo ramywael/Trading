@@ -9,8 +9,8 @@
 | 3 | `GlobalExceptionHandler` | Done (3f61b6b) |
 | 4 | Auto-configuration (`.imports` file) | Done (f0d3ffb) |
 | 5 | user-service `UserErrorCode` | Done (65c63c1); **tested in Postman** |
-| 6 | Feign `ErrorDecoder` + `RemoteServiceException` | **Next**; see [04](04-step6-feign-plan.md) |
-| 7 | Kafka `DefaultErrorHandler` + dead-letter topic | Later |
+| 6 | Feign `ErrorDecoder` + `RemoteServiceException` | Done; decoder checked, live test pending; see [04](04-step6-feign.md) |
+| 7 | Kafka `DefaultErrorHandler` + dead-letter topic | **Next** |
 | 8 | Gateway errors in the same JSON shape | Later |
 | 9 | Tests | Later |
 | 10 | i18n (optional) | Later |
