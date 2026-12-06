@@ -40,6 +40,13 @@
 			<artifactId>spring-kafka</artifactId>
 			<optional>true</optional>
 		</dependency>
+
+		<!-- Tests only: JUnit 5, AssertJ, MockMvc -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-webmvc-test</artifactId>
+			<scope>test</scope>
+		</dependency>
 	</dependencies>
 
 </project>

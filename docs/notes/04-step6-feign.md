@@ -22,6 +22,6 @@
 | HTML 404 | `FeignException`, body kept |
 | `%` in `detail` | safe |
 
-**Not yet:** a live test (Postman #20). Fixed before commit: it read `"problemDetail"` instead of `"detail"`.
+**Tested:** `ProblemDetailErrorDecoderTest` (Step 9); live, an order for `XXXX` gives 404 `STOCK_NOT_FOUND`.
 
 Patterns: [09](09-patterns-adapter-autoconfig.md).
