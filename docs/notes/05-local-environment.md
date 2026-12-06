@@ -2,7 +2,7 @@
 
 1. **PostgreSQL**, native, on port 5432. Create the databases once:
    `CREATE DATABASE user_db; CREATE DATABASE market_db; CREATE DATABASE order_db; CREATE DATABASE portfolio_db;`
-2. **Kafka and Redis:** run `docker compose up -d` from the repo root. Kafka is on 9092 (KRaft); Redis is on 6379.
+2. **Kafka and Redis:** run `docker compose up -d` from the repo root. Kafka is on 9092 (KRaft), Redis on 6379, and the **Kafka UI** on http://localhost:8090 (topics, messages, consumer lag).
 3. **DB password:** it is **not in Git**. Each of user, market-data, order and portfolio has `src/main/resources/application-local.yaml`. These files are gitignored and loaded through `spring.config.import: optional:classpath:application-local.yaml`. Create one per service:
    ```yaml
    spring:

@@ -12,8 +12,23 @@ services:
     container_name: trading-kafka
     ports:
       - "9092:9092"                # services connect to localhost:9092 (their default)
+      - "8090:8080"                # Kafka UI: it shares this container's network, so its port is published here
     # The image's default config already listens on 9092 and auto-creates topics
     # (order.executed, order.failed...) the first time a service uses them.
+
+  # Web UI for Kafka (like RabbitMQ's management page): topics, messages, consumer groups, lag.
+  # Open http://localhost:8090
+  kafka-ui:
+    image: kafbat/kafka-ui:v1.3.0
+    container_name: trading-kafka-ui
+    # Kafka tells clients "reach me at localhost:9092". Sharing kafka's network makes
+    # "localhost" mean the broker, so Kafka's own config stays as it is.
+    network_mode: "service:kafka"
+    environment:
+      KAFKA_CLUSTERS_0_NAME: local
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: localhost:9092
+    depends_on:
+      - kafka
 
   redis:
     image: redis:7.4-alpine
