@@ -1,6 +1,8 @@
 package com.trading.apigateway.filter;
 
 
+import com.trading.apigateway.exception.GatewayErrorCode;
+import com.trading.apigateway.web.ProblemDetailResponseWriter;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.io.Decoders;
@@ -25,9 +27,11 @@ import java.util.List;
 @Slf4j
 public class JwtAuthFilter extends AbstractGatewayFilterFactory<JwtAuthFilter.Config> {
 
+    private final ProblemDetailResponseWriter problemWriter;
 
-    public JwtAuthFilter() {
+    public JwtAuthFilter(ProblemDetailResponseWriter problemWriter) {
         super(Config.class);
+        this.problemWriter=problemWriter;
     }
 
 
@@ -112,8 +116,7 @@ public class JwtAuthFilter extends AbstractGatewayFilterFactory<JwtAuthFilter.Co
     private Mono<Void> unauthorizedResponse(ServerWebExchange exchange, String message) {
 
         log.warn("Unauthorized: {}", message);
-        exchange.getResponse().setStatusCode(HttpStatus.UNAUTHORIZED);
-        return exchange.getResponse().setComplete();
+        return problemWriter.write(exchange, GatewayErrorCode.AUTHENTICATION_REQUIRED);
 
     }
 

@@ -11,12 +11,14 @@
 - `BusinessException`: `errorCode;;` has an extra `;`.
 
 **Not done yet:**
-- DLT stores bad JSON as base64 (JSON serializer wraps `byte[]`).
+- **Security:** `jwt.secret` is committed (public repo). Move it to `application-local.yaml` and rotate it.
+- Gateway: a 504 or 405 comes out as 500 `INTERNAL_ERROR`.
+- DLT stores bad JSON as base64.
 - **TL-8:** order-service credits a SELL without checking holdings (see [10](10-step7-kafka-ticket.md)).
 - Kafka consumers aren't idempotent: dedupe by `orderId`.
 - order-service's own errors (`"Order Not Found"` is a `RuntimeException`) need an `OrderErrorCode`.
 - market-data doesn't use `trading-common` yet.
-- `/orders/my-orders` should be paginated (a `Slice`) because it grows forever. `/stocks/list` should not, because it's small and fixed.
+- Paginate `/orders/my-orders` (a `Slice`).
 - The order flow across services needs a **Saga** (compensate with `addMoney`) plus an **outbox** for Kafka events. Neither is built.
 - Also missing: rate limiting, trading hours, profiles, tests.
 

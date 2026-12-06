@@ -44,6 +44,13 @@
 			<artifactId>spring-cloud-starter-gateway-server-webflux</artifactId>
 		</dependency>
 
+
+		<dependency>
+			<groupId>com.trading</groupId>
+			<artifactId>trading-common</artifactId>
+		</dependency>
+
+
 		<!-- JWT: verify the access tokens user-service signs -->
 		<dependency>
 			<groupId>io.jsonwebtoken</groupId>
@@ -85,6 +92,10 @@
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-webflux-test</artifactId>
 			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>com.trading</groupId>
+			<artifactId>trading-common</artifactId>
 		</dependency>
 	</dependencies>
 

@@ -11,8 +11,8 @@
 | 5 | user-service `UserErrorCode` | Done (65c63c1); **tested in Postman** |
 | 6 | Feign `ErrorDecoder` + `RemoteServiceException` | Done; decoder checked, live test pending; see [04](04-step6-feign.md) |
 | 7 | Kafka `DefaultErrorHandler` + dead-letter topic | Done; tested; see [10](10-step7-kafka-ticket.md), [12](12-step7-strategy-autoconfig.md) |
-| 8 | Gateway errors in the same JSON shape | **Next** |
-| 9 | Tests | Later |
+| 8 | Gateway errors in the same JSON shape | Done; tested; see [13](13-step8-gateway-errors.md) |
+| 9 | Tests | **Next** |
 | 10 | i18n (optional) | Later |
 
 **Response shape:**

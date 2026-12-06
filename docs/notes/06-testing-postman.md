@@ -20,9 +20,11 @@ Through the gateway at `http://localhost:8000`, use Bearer `{{accessToken}}` and
 
 | Request | Expected |
 |---|---|
-| GET `/api/v1/users/me` without a token | 401 |
+| No token, or `Bearer garbage` | 401 `AUTHENTICATION_REQUIRED` (same body) |
+| GET `/api/v1/nothing` | 404 `ROUTE_NOT_FOUND` |
+| Order while order-service is stopped | 503 `SERVICE_UNAVAILABLE` |
 | POST `/api/v1/orders` with `{"symbol":"COMI","quantity":10,"orderType":"BUY"}` | EXECUTED |
-| The same order with quantity 1000000 | FAILED with raw Feign text; this is the Step 6 problem |
+| The same order with quantity 1000000 | FAILED, reason `Insufficient balance…` |
 | GET `/api/v1/portfolio/me` | Holdings |
 
-After Step 6, the failed order should show `"Insufficient balance: needed …, available …"`.
+Gateway rows: [collection](../postman/step8-gateway-errors.postman_collection.json), passed 2026-12-06.
