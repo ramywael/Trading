@@ -41,15 +41,7 @@ public class OrderController {
     @GetMapping("/{orderId}")
     public ResponseEntity<Order> getOrder(@PathVariable String orderId,@RequestHeader("X-User-Id") String userId){
 
-        Order order = orderService.getOrderById(orderId);
-
-        //security Check
-
-        if(!order.getUserId().equals(userId))
-            return ResponseEntity.status(403).build();
-
-
-        return ResponseEntity.ok(order);
+        return ResponseEntity.ok(orderService.getUserOrder(orderId, userId));
     }
 
 

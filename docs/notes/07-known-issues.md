@@ -16,8 +16,7 @@
 - DLT stores bad JSON as base64.
 - **TL-8:** order-service credits a SELL without checking holdings (see [10](10-step7-kafka-ticket.md)).
 - Kafka consumers aren't idempotent: dedupe by `orderId`.
-- order-service's own errors (`"Order Not Found"` is a `RuntimeException`) need an `OrderErrorCode`.
-- market-data doesn't use `trading-common` yet.
+- order-service: market-data or user-service **down** gives a 500, not a 503.
 - Paginate `/orders/my-orders` (a `Slice`).
 - The order flow across services needs a **Saga** (compensate with `addMoney`) plus an **outbox** for Kafka events. Neither is built.
 - Also missing: rate limiting, trading hours, profiles, tests.

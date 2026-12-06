@@ -1,12 +1,14 @@
 package com.trading.orderservice.service;
 
 
+import com.trading.common.exception.BusinessException;
 import com.trading.orderservice.client.MarketDataClient;
 import com.trading.orderservice.client.UserServiceClient;
 import com.trading.orderservice.dto.OrderRequest;
 import com.trading.orderservice.entity.Order;
 import com.trading.orderservice.entity.OrderStatus;
 import com.trading.orderservice.entity.OrderType;
+import com.trading.orderservice.exception.OrderErrorCode;
 import com.trading.orderservice.repository.OrderRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -113,10 +115,10 @@ public class OrderService {
     }
 
 
-    public Order getOrderById(String orderId){
-        Order order = orderRepository.findById(orderId)
-                .orElseThrow(() -> new RuntimeException("Order Not Found"));
-        return order;
+    // Only the owner can see an order. Missing or someone else's: the same 404, so ids can't be probed
+    public Order getUserOrder(String orderId, String userId) {
+        return orderRepository.findByIdAndUserId(orderId, userId)
+                .orElseThrow(() -> new BusinessException(OrderErrorCode.ORDER_NOT_FOUND, orderId));
     }
 
     public List<Order> getUserOrders(String userId){

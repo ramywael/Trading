@@ -1,7 +1,7 @@
 # 08 · Decisions and why
 
 - **ProblemDetail:** a standard Spring already uses.
-- **The handler is in each service, not the gateway:** the exception lives in the service's JVM, and Feign calls skip the gateway.
+- **Handler in each service, not the gateway:** Feign calls skip the gateway.
 - **Exceptions, not a Result pattern:**
   - Java can't force you to check a Result.
   - There's no `?` operator to pass one up.
@@ -14,4 +14,5 @@
 - **Secrets:** only in the gitignored `application-local.yaml`.
 - **Kafka:** retry 3 times, then the DLT (`<topic>-dlt`, shared by groups); no `@RetryableTopic` (keeps order).
 - **One error code per client reaction** (one 401 for any bad token).
+- **Another user's order: 404, not 403** (no id probing).
 - **Gateway handler lives in api-gateway** (the only WebFlux service).

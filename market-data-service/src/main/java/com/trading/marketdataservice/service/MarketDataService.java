@@ -1,5 +1,7 @@
 package com.trading.marketdataservice.service;
 
+import com.trading.common.exception.BusinessException;
+import com.trading.marketdataservice.exception.MarketDataErrorCode;
 
 import com.trading.marketdataservice.dto.StockPrice;
 import com.trading.marketdataservice.entity.Stock;
@@ -10,12 +12,10 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.RedisOperations;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.core.SessionCallback;
-import org.springframework.http.HttpStatus;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -248,7 +248,7 @@ public class MarketDataService {
     public StockPrice getPrice(String symbol) {
         StockPrice price = stockPrices.get(symbol.toUpperCase());
         if (price == null) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Stock not found: " + symbol);
+            throw new BusinessException(MarketDataErrorCode.STOCK_NOT_FOUND, symbol);
         }
         return price;
     }
