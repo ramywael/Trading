@@ -4,6 +4,8 @@ import org.springframework.http.HttpStatus;
 
 public interface ErrorCode {
 
+    // The JSON field that carries the code: part of the contract between services
+    String PROPERTY = "errorCodeName";
 
     HttpStatus statusCode();          // the NUMBER (401)
 

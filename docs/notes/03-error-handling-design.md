@@ -7,6 +7,7 @@
 
 **Package `com.trading.common.web`** (the HTTP adapter):
 - `GlobalExceptionHandler extends ResponseEntityExceptionHandler` (Template Method). It handles `BusinessException`, the 500 catch-all, validation (an `errors` map), and a malformed body.
+- `ErrorCode.PROPERTY`: the shared `"errorCodeName"`.
 - **Safety net:** `createResponseEntity` gives Spring's own errors (404/405/415) an `errorCodeName`. It can't live in `handleExceptionInternal`, because Spring passes `body = null` there.
 - `WebExceptionAutoConfiguration` (servlet apps only) is listed in `META-INF/spring/...AutoConfiguration.imports`. Services only add the dependency.
 

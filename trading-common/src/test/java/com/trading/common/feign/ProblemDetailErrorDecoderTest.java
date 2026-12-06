@@ -51,6 +51,20 @@ class ProblemDetailErrorDecoderTest {
     }
 
     @Test
+    void jsonNullFallsBack() {
+        // readValue("null") returns null, not an exception: must not become a NullPointerException
+        assertThat(decode(404, "null")).isInstanceOf(FeignException.class);
+    }
+
+    @Test
+    void missingDetailUsesTheCode() {
+        Exception ex = decode(409, """
+                {"errorCodeName":"EMAIL_ALREADY_EXISTS"}""");
+
+        assertThat(ex.getMessage()).isEqualTo("EMAIL_ALREADY_EXISTS");
+    }
+
+    @Test
     void bodyThatIsNotJsonFallsBackAndKeepsTheBody() {
         Exception ex = decode(400, "<html>Bad Request</html>");
 

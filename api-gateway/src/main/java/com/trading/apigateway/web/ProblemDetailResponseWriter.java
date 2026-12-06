@@ -17,18 +17,17 @@ import java.net.URI;
 @Component
 public class ProblemDetailResponseWriter {
 
-    private static final String ERROR_CODE_NAME = "errorCodeName";
     private final JsonMapper jsonMapper;
 
 
     public ProblemDetailResponseWriter(JsonMapper jsonMapper) {
-        this.jsonMapper = jsonMapper.rebuild().addMixIn(ProblemDetail.class, ProblemDetailJacksonMixin.class).build();;
+        this.jsonMapper = jsonMapper.rebuild().addMixIn(ProblemDetail.class, ProblemDetailJacksonMixin.class).build();
     }
 
 
     public Mono<Void> write(ServerWebExchange exchange, ErrorCode errorCode){
         ProblemDetail body = ProblemDetail.forStatusAndDetail(errorCode.statusCode(), errorCode.format());
-        body.setProperty(ERROR_CODE_NAME, errorCode.errorCodeName());
+        body.setProperty(ErrorCode.PROPERTY, errorCode.errorCodeName());
 
         ServerHttpResponse response = exchange.getResponse();
 

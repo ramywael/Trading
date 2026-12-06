@@ -20,8 +20,6 @@ import java.util.Map;
 @Slf4j
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
-    private static final String ERROR_CODE_Name = "errorCodeName";
-
     @ExceptionHandler(BusinessException.class)
     public ProblemDetail handleBusinessException(BusinessException ex) {
         log.info("Business rule failed: {} - {}", ex.getErrorCode().errorCodeName(), ex.getMessage());
@@ -31,25 +29,21 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(Exception.class)
     public ProblemDetail handleException(Exception ex) {
         log.error("Unexpected error", ex);
-        return problem(CommonErrorCode.INTERNAL_ERROR, CommonErrorCode.INTERNAL_ERROR.format());
+        return problem(CommonErrorCode.INTERNAL_ERROR);
     }
 
 
     @Override
     protected @Nullable ResponseEntity<Object> handleHttpMessageNotReadable(HttpMessageNotReadableException ex, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
-        ProblemDetail body = problem(CommonErrorCode.MALFORMED_REQUEST, CommonErrorCode.MALFORMED_REQUEST.format());
-        return ResponseEntity.status(body.getStatus()).body(body);
-
+        ProblemDetail body = problem(CommonErrorCode.MALFORMED_REQUEST);
+        // Through the parent, so the headers Spring prepared are kept
+        return handleExceptionInternal(ex, body, headers, HttpStatusCode.valueOf(body.getStatus()), request);
     }
 
     @Override
     protected @Nullable ResponseEntity<Object> handleMethodArgumentNotValid(MethodArgumentNotValidException ex, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
 
-        // We Need to collect the Errors that happen
-        /**
-         * Key is the field Name
-         * Value is the mesage error for this field
-         */
+        // field name -> its first error message
         Map<String, String> errors = new LinkedHashMap<>();
 
         ex.getBindingResult().getFieldErrors()
@@ -58,11 +52,9 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
                         e.getDefaultMessage()
                 ));
 
-        ProblemDetail body = problem(CommonErrorCode.VALIDATION_FAILED, CommonErrorCode.VALIDATION_FAILED.format());
+        ProblemDetail body = problem(CommonErrorCode.VALIDATION_FAILED);
         body.setProperty("errors", errors);
-        return ResponseEntity.status(body.getStatus()).body(body);
-
-
+        return handleExceptionInternal(ex, body, headers, HttpStatusCode.valueOf(body.getStatus()), request);
     }
 
 
@@ -79,7 +71,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             HttpStatus status = HttpStatus.resolve(statusCode.value());
 
             problemDetail.setProperty(
-                    ERROR_CODE_Name,
+                    ErrorCode.PROPERTY,
                     status != null
                             ? status.name()
                             : "HTTP_" + statusCode.value()
@@ -91,22 +83,13 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         );
     }
 
-
-//    @Override
-//    protected @Nullable ResponseEntity<Object> handleExceptionInternal(Exception ex, @Nullable Object body, HttpHeaders headers, HttpStatusCode statusCode, WebRequest request) {
-//
-//        if (body instanceof ProblemDetail problemDetail && problemDetail.getProperties() == null) {
-//            HttpStatus status = HttpStatus.resolve(statusCode.value());
-//            problemDetail.setProperty(ERROR_CODE_Name, status != null ? status.name() : "HTTP_" + statusCode.value());
-//        }
-//        return super.handleExceptionInternal(ex, body, headers, statusCode, request);
-//    }
+    private ProblemDetail problem(ErrorCode errorCode) {
+        return problem(errorCode, errorCode.format());
+    }
 
     private ProblemDetail problem(ErrorCode errorCode, String detail) {
         ProblemDetail body = ProblemDetail.forStatusAndDetail(errorCode.statusCode(), detail);
-        body.setProperty(ERROR_CODE_Name, errorCode.errorCodeName());
+        body.setProperty(ErrorCode.PROPERTY, errorCode.errorCodeName());
         return body;
     }
-
 }
-
