@@ -52,6 +52,11 @@ portfolio:
   service:
     url: ${PORTFOLIO_SERVICE_URL:http://localhost:8084}
 
+# TL-11A: how often OutboxRelay publishes unsent outbox_events (ms, waits for the previous run to finish)
+outbox:
+  relay:
+    poll-delay-ms: ${OUTBOX_POLL_DELAY_MS:1000}
+
 management:
   endpoints:
     web:

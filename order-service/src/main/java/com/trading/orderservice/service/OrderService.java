@@ -15,12 +15,10 @@ import com.trading.orderservice.repository.OrderRepository;
 import feign.RetryableException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -36,7 +34,7 @@ public class OrderService {
 
     private static final String ORDER_EXECUTED_TOPIC = "order.executed";
     private static final String ORDER_FAILED_TOPIC = "order.failed";
-    private final KafkaTemplate<String, Object> kafkaTemplate;
+    private final OrderOutboxWriter orderOutboxWriter;
 
     /*
      * Place a Buy Or Sell Order
@@ -45,7 +43,7 @@ public class OrderService {
      * 1. Get Current Price From Market
      * 2. Will Calculate total amount
      * 3. Execute
-     * 4.Public Order Event TO kAFKA
+     * 4. Save the outcome + its event (outbox); OutboxRelay publishes it
      *
      */
 
@@ -97,24 +95,17 @@ public class OrderService {
             savedOrder.setOrderStatus(OrderStatus.EXECUTED);
             savedOrder.setExecutedAt(LocalDateTime.now());
 
-            orderRepository.save(savedOrder);
+            savedOrder = orderOutboxWriter.saveWithEvent(savedOrder, ORDER_EXECUTED_TOPIC);
 
             log.info("Order EXECUTED : {} {} x {} at {}", orderRequest.getOrderType(), orderRequest.getQuantity(), orderRequest.getSymbol(), currentPrice);
-
-
-            // Publish
-            publishOrderEvent(ORDER_EXECUTED_TOPIC, savedOrder, null);
-
 
         } catch (Exception e) {
             savedOrder.setOrderStatus(OrderStatus.FAILED);
             savedOrder.setFailedReason(failedMessage(e));
-            orderRepository.save(savedOrder);
 
-            log.error("Order FAILED : {} reason: {}", savedOrder.getId(), savedOrder.getFailedReason(),e);
+            log.error("Order FAILED : {} reason: {}", savedOrder.getId(), savedOrder.getFailedReason(), e);
 
-            publishOrderEvent(ORDER_FAILED_TOPIC, savedOrder, savedOrder.getFailedReason());
-
+            savedOrder = orderOutboxWriter.saveWithEvent(savedOrder, ORDER_FAILED_TOPIC);
         }
 
         return savedOrder;
@@ -127,32 +118,12 @@ public class OrderService {
                 .orElseThrow(() -> new BusinessException(OrderErrorCode.ORDER_NOT_FOUND, orderId));
     }
 
-    public List<Order> getUserOrders(String userId){
+    public List<Order> getUserOrders(String userId) {
         return orderRepository.findByUserIdOrderByCreatedAtDesc(userId);
     }
 
 
-
-    private void publishOrderEvent(String topic, Order order, String failedReason) {
-
-        Map<String, Object> orderEvent = new HashMap<>();
-        orderEvent.put("orderId", order.getId());
-        orderEvent.put("userId", order.getUserId());
-        orderEvent.put("type", order.getOrderType());
-        orderEvent.put("symbol", order.getSymbol());
-        orderEvent.put("status", order.getOrderStatus().name());
-        orderEvent.put("price", order.getPrice());
-        orderEvent.put("quantity",order.getQuantity());
-        orderEvent.put("totalAmount", order.getTotalAmount());
-        if (failedReason != null) orderEvent.put("reason", order.getFailedReason());
-
-        kafkaTemplate.send(topic, order.getId(), orderEvent);
-
-        log.info("Event Published  {} for  order:    {}", topic, order.getId());
-
-    }
-
-    private String failedMessage(Exception ex){
+    private String failedMessage(Exception ex) {
 
         if (ex instanceof RetryableException) {
             return CommonErrorCode.SERVICE_UNAVAILABLE.format();

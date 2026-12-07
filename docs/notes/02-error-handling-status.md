@@ -12,9 +12,10 @@
 | 6 | Feign `ErrorDecoder` + `RemoteServiceException` | Done; tested; see [04](04-step6-feign.md) |
 | 7 | Kafka error handler + DLT | Done; see [10](10-step7-kafka-ticket.md), [12](12-step7-strategy-autoconfig.md) |
 | 8 | Gateway errors | Done; see [13](13-step8-gateway-errors.md) |
-| + | `MarketDataErrorCode`, `OrderErrorCode` | Done; tested 2026-12-06 |
+| + | `MarketData`/`OrderErrorCode` | Done; tested |
 | 9 | Tests | Done; `mvn -pl trading-common test` |
 | + | TL-9: 503 when a dependency is down | Done; see [14](14-tl9-dependency-down-ticket.md) |
+| + | TL-11A: transactional outbox | Done; see [17](17-tl11a-outbox-ticket.md) |
 | 10 | i18n (optional) | **Next** |
 
 **Response shape:**
@@ -23,4 +24,4 @@
   "instance": "/api/v1/users/register", "errorCodeName": "EMAIL_ALREADY_EXISTS" }
 ```
 
-Design: [03](03-error-handling-design.md). Issues: [07](07-known-issues.md). Details: the Claude Doc "Error Handling (trading-common)" tab.
+Design: [03](03-error-handling-design.md). Issues: [07](07-known-issues.md). Details: Claude Doc tab.
