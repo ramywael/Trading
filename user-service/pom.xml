@@ -30,6 +30,11 @@
 			<groupId>com.trading</groupId>
 			<artifactId>trading-common</artifactId>
 		</dependency>
+		<!-- Swagger UI (version in the root pom): manual tests in the browser -->
+		<dependency>
+			<groupId>org.springdoc</groupId>
+			<artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+		</dependency>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-actuator</artifactId>

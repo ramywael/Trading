@@ -18,6 +18,7 @@
    5. notification (8085)
    6. order (8083)
    7. gateway (8000)
-6. **Stop:** `docker compose down`. The data is thrown away.
+6. **Swagger UI:** `http://localhost:<port>/swagger-ui.html` on 8080, 8082–8084; send `X-User-Id` yourself.
+7. **Stop:** `docker compose down`. The data is thrown away.
 
-At work (Windows): Docker Desktop is a per-user install, and its disk image is moved to `F:\Docker\wsl`.
+At work: Docker Desktop is per-user; its disk image is in `F:\Docker\wsl`.

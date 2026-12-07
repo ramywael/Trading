@@ -12,8 +12,9 @@
 - **trading-common:** infrastructure only (no entities, DTOs or `spring-boot-maven-plugin`); `optional` dependencies.
 - **Secrets:** only in gitignored `application-local.yaml`.
 - **Kafka:** retry 3 times, then the DLT (`<topic>-dlt`, shared by groups); no `@RetryableTopic` (keeps order).
-- **One error code per client reaction** (one 401 for any bad token).
+- **One error code per client reaction.**
 - **Another user's order: 404, not 403** (no id probing).
-- **Gateway handler lives in api-gateway** (the only WebFlux service).
+- **Gateway handler in api-gateway** (only WebFlux service).
 - **TL-8:** portfolio owns the holdings rule (Information Expert); no shares = FAILED order.
 - **TL-9:** dependency down before the order is saved = 503; after = FAILED, clean reason.
+- **TL-10:** `processed_events` (PK `orderId`) in the same transaction.

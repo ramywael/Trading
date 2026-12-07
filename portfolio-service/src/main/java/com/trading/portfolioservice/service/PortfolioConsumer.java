@@ -3,13 +3,16 @@ package com.trading.portfolioservice.service;
 
 import com.trading.common.exception.BusinessException;
 import com.trading.portfolioservice.entity.Holding;
+import com.trading.portfolioservice.entity.ProcessedEvent;
 import com.trading.portfolioservice.exception.PortfolioErrorCode;
 import com.trading.portfolioservice.repository.HoldingRepository;
+import com.trading.portfolioservice.repository.ProcessedEventRepository;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.messaging.handler.annotation.Payload;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -22,10 +25,19 @@ public class PortfolioConsumer {
 
 
     private HoldingRepository holdingRepository;
+    private ProcessedEventRepository processedEventRepository;
 
-
+    // Kafka delivers at least once, so the same event can arrive twice (Idempotent Consumer).
+    // @Transactional: the holding change and the ProcessedEvent marker commit together, or neither does.
     @KafkaListener(topics = "order.executed")
+    @Transactional
     public void consumeOrderExecuted(@Payload Map<String, Object> payLoad) {
+        String orderId = (String) payLoad.get("orderId");
+        if (processedEventRepository.existsById(orderId)) {
+            log.info("Order {} already processed, skipping duplicate", orderId);
+            return;
+        }
+
         String symbol = (String) payLoad.get("symbol");
         String userId = (String) payLoad.get("userId");
         String type = (String) payLoad.get("type");
@@ -46,6 +58,9 @@ public class PortfolioConsumer {
             removeHolding(userId, symbol, quantity);
         }
 
+        // Two duplicates at the same moment: the second INSERT fails on the primary key,
+        // its transaction rolls back (holding change too), and the retry skips it above
+        processedEventRepository.save(new ProcessedEvent(orderId));
     }
 
     /**
