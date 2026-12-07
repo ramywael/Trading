@@ -2,6 +2,7 @@ package com.trading.orderservice.service;
 
 
 import com.trading.common.exception.BusinessException;
+import com.trading.common.exception.CommonErrorCode;
 import com.trading.orderservice.client.MarketDataClient;
 import com.trading.orderservice.client.PortfolioServiceClient;
 import com.trading.orderservice.client.UserServiceClient;
@@ -11,6 +12,7 @@ import com.trading.orderservice.entity.OrderStatus;
 import com.trading.orderservice.entity.OrderType;
 import com.trading.orderservice.exception.OrderErrorCode;
 import com.trading.orderservice.repository.OrderRepository;
+import feign.RetryableException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.kafka.core.KafkaTemplate;
@@ -106,12 +108,12 @@ public class OrderService {
 
         } catch (Exception e) {
             savedOrder.setOrderStatus(OrderStatus.FAILED);
-            savedOrder.setFailedReason(e.getMessage());
+            savedOrder.setFailedReason(failedMessage(e));
             orderRepository.save(savedOrder);
 
-            log.error("Order FAILED : {} reason: {}", savedOrder.getId(), savedOrder.getFailedReason());
+            log.error("Order FAILED : {} reason: {}", savedOrder.getId(), savedOrder.getFailedReason(),e);
 
-            publishOrderEvent(ORDER_FAILED_TOPIC, savedOrder, e.getMessage());
+            publishOrderEvent(ORDER_FAILED_TOPIC, savedOrder, savedOrder.getFailedReason());
 
         }
 
@@ -148,5 +150,18 @@ public class OrderService {
 
         log.info("Event Published  {} for  order:    {}", topic, order.getId());
 
+    }
+
+    private String failedMessage(Exception ex){
+
+        if (ex instanceof RetryableException) {
+            return CommonErrorCode.SERVICE_UNAVAILABLE.format();
+        }
+
+        if (ex instanceof BusinessException) {
+            return ex.getMessage();
+        }
+
+        return CommonErrorCode.INTERNAL_ERROR.format();
     }
 }

@@ -14,8 +14,7 @@ public enum GatewayErrorCode implements ErrorCode {
     // One code for missing, invalid and expired tokens: the client reacts the same way (refresh, then log in).
     // The real reason goes to the log only: telling a caller WHY a token failed helps an attacker.
     AUTHENTICATION_REQUIRED (HttpStatus.UNAUTHORIZED,        "Authentication required"),
-    ROUTE_NOT_FOUND         (HttpStatus.NOT_FOUND,           "No route for this path"),
-    SERVICE_UNAVAILABLE     (HttpStatus.SERVICE_UNAVAILABLE, "Service is temporarily unavailable, please try again");
+    ROUTE_NOT_FOUND         (HttpStatus.NOT_FOUND,           "No route for this path");
 
     private final HttpStatus statusCode;
     private final String messageTemplate;

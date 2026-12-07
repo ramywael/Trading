@@ -3,7 +3,7 @@
 **Problem:** the gateway is WebFlux, so the servlet `GlobalExceptionHandler` never runs there. It used to send an empty 401 and Boot's default JSON for 404 and 500.
 
 **Classes (api-gateway only, because only one service needs them):**
-- `exception/GatewayErrorCode`: `AUTHENTICATION_REQUIRED` 401, `ROUTE_NOT_FOUND` 404, `SERVICE_UNAVAILABLE` 503.
+- `exception/GatewayErrorCode`: `AUTHENTICATION_REQUIRED` 401, `ROUTE_NOT_FOUND` 404; 503 uses `CommonErrorCode.SERVICE_UNAVAILABLE` (TL-9).
 - `web/ProblemDetailResponseWriter`:
   - builds the ProblemDetail and writes `application/problem+json` bytes
   - with no message converter here, we do its job: object → JSON bytes → `DataBuffer` → `writeWith`

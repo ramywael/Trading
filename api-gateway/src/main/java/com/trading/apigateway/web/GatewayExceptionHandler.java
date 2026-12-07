@@ -56,7 +56,7 @@ public class GatewayExceptionHandler implements ErrorWebExceptionHandler {
         }
         // Service behind the route is down: Netty's "Connection refused" extends ConnectException
         if (ex instanceof ConnectException) {
-            return GatewayErrorCode.SERVICE_UNAVAILABLE;
+            return CommonErrorCode.SERVICE_UNAVAILABLE;
         }
         // Anything else: generic 500, never send ex.getMessage() to the client
         return CommonErrorCode.INTERNAL_ERROR;

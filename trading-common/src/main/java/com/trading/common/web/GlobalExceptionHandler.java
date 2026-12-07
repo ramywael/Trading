@@ -23,19 +23,19 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(BusinessException.class)
     public ProblemDetail handleBusinessException(BusinessException ex) {
         log.info("Business rule failed: {} - {}", ex.getErrorCode().errorCodeName(), ex.getMessage());
-        return problem(ex.getErrorCode(), ex.getMessage());
+        return ProblemDetailFactory.create(ex.getErrorCode(), ex.getMessage());
     }
 
     @ExceptionHandler(Exception.class)
     public ProblemDetail handleException(Exception ex) {
         log.error("Unexpected error", ex);
-        return problem(CommonErrorCode.INTERNAL_ERROR);
+        return ProblemDetailFactory.create(CommonErrorCode.INTERNAL_ERROR);
     }
 
 
     @Override
     protected @Nullable ResponseEntity<Object> handleHttpMessageNotReadable(HttpMessageNotReadableException ex, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
-        ProblemDetail body = problem(CommonErrorCode.MALFORMED_REQUEST);
+        ProblemDetail body = ProblemDetailFactory.create(CommonErrorCode.MALFORMED_REQUEST);
         // Through the parent, so the headers Spring prepared are kept
         return handleExceptionInternal(ex, body, headers, HttpStatusCode.valueOf(body.getStatus()), request);
     }
@@ -52,7 +52,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
                         e.getDefaultMessage()
                 ));
 
-        ProblemDetail body = problem(CommonErrorCode.VALIDATION_FAILED);
+        ProblemDetail body = ProblemDetailFactory.create(CommonErrorCode.VALIDATION_FAILED);
         body.setProperty("errors", errors);
         return handleExceptionInternal(ex, body, headers, HttpStatusCode.valueOf(body.getStatus()), request);
     }
@@ -81,15 +81,5 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return super.createResponseEntity(
                 body, headers, statusCode, request
         );
-    }
-
-    private ProblemDetail problem(ErrorCode errorCode) {
-        return problem(errorCode, errorCode.format());
-    }
-
-    private ProblemDetail problem(ErrorCode errorCode, String detail) {
-        ProblemDetail body = ProblemDetail.forStatusAndDetail(errorCode.statusCode(), detail);
-        body.setProperty(ErrorCode.PROPERTY, errorCode.errorCodeName());
-        return body;
     }
 }

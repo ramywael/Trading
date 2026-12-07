@@ -2,6 +2,7 @@ package com.trading.apigateway.web;
 
 
 import com.trading.common.exception.ErrorCode;
+import com.trading.common.web.ProblemDetailFactory;
 import org.springframework.http.MediaType;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.converter.json.ProblemDetailJacksonMixin;
@@ -26,8 +27,7 @@ public class ProblemDetailResponseWriter {
 
 
     public Mono<Void> write(ServerWebExchange exchange, ErrorCode errorCode){
-        ProblemDetail body = ProblemDetail.forStatusAndDetail(errorCode.statusCode(), errorCode.format());
-        body.setProperty(ErrorCode.PROPERTY, errorCode.errorCodeName());
+        ProblemDetail body = ProblemDetailFactory.create(errorCode);
 
         ServerHttpResponse response = exchange.getResponse();
 

@@ -1,15 +1,15 @@
 # 03 · Error handling: design (Steps 1–5)
 
 **Package `com.trading.common.exception`** (the model; no HTTP handling):
-- `ErrorCode` is an interface with `statusCode()`, `messageTemplate()`, and the defaults `errorCodeName()` (the enum name) and `format(args)`. It's an interface because enums can't extend classes.
-- `CommonErrorCode` has `VALIDATION_FAILED`, `MALFORMED_REQUEST` and `INTERNAL_ERROR`.
-- `BusinessException extends RuntimeException`. It's unchecked so that `@Transactional` rolls back. Usage: `new BusinessException(CODE, values...)`. Pass values, never `format()`.
+- `ErrorCode` is an interface with `statusCode()`, `messageTemplate()`, and the defaults `errorCodeName()` (the enum name) and `format(args)`. Interface: enums can't extend classes.
+- `CommonErrorCode`: `VALIDATION_FAILED`, `MALFORMED_REQUEST`, `INTERNAL_ERROR`, `SERVICE_UNAVAILABLE`.
+- `BusinessException extends RuntimeException`. Unchecked, so `@Transactional` rolls back. Usage: `new BusinessException(CODE, values...)`. Pass values, never `format()`.
 
 **Package `com.trading.common.web`** (the HTTP adapter):
 - `GlobalExceptionHandler extends ResponseEntityExceptionHandler` (Template Method). It handles `BusinessException`, the 500 catch-all, validation (an `errors` map), and a malformed body.
-- `ErrorCode.PROPERTY`: the shared `"errorCodeName"`.
+- `ProblemDetailFactory.create(code)` (Static Factory) builds every body, including `FeignExceptionHandler` (TL-9) and the gateway.
 - **Safety net:** `createResponseEntity` gives Spring's own errors (404/405/415) an `errorCodeName`. It can't live in `handleExceptionInternal`, because Spring passes `body = null` there.
-- `WebExceptionAutoConfiguration` (servlet apps only) is listed in `META-INF/spring/...AutoConfiguration.imports`. Services only add the dependency.
+- `WebExceptionAutoConfiguration` (servlet only) is listed in the `.imports` file.
 
 **user-service** `UserErrorCode`:
 

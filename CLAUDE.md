@@ -1,22 +1,23 @@
 # Trading-Lab: start here
 
-Spring Boot microservices learning project. Notes: `docs/notes/`. **Read only the topic's file**; check the code for the rest.
+Spring Boot microservices project. Notes: `docs/notes/`. **Read only the topic's file**; check the code for the rest.
 
 | File | Topic |
 |---|---|
-| `01-project-overview.md` | Modules, ports, DBs, topics |
-| `02-error-handling-status.md` | Steps 1–10, **current step** |
+| `01-project-overview.md` | Modules, ports, topics |
+| `02-error-handling-status.md` | Steps, **current step** |
 | `03-error-handling-design.md` | Steps 1–5 classes and rules |
 | `04-step6-feign.md` | Step 6: Feign error decoder |
-| `05-local-environment.md` | Docker, Postgres, config |
+| `05-local-environment.md` | Docker, Postgres |
 | `06-testing-postman.md` | Manual tests |
 | `07-known-issues.md` | Bugs, to-dos, parked ideas |
-| `08-decisions.md` | Design decisions and why |
-| `09-patterns-adapter-autoconfig.md` | Adapter, auto-config |
+| `08-decisions.md` | Decisions and why |
+| `09-patterns-adapter-autoconfig.md` | Adapter |
 | `10-step7-kafka-ticket.md` | Step 7 ticket |
-| `11-kafka-concepts-qa.md` | Kafka concepts, Q&A |
+| `11-kafka-concepts-qa.md` | Kafka Q&A |
 | `12-step7-strategy-autoconfig.md` | Strategy, auto-config rule |
 | `13-step8-gateway-errors.md` | Step 8: gateway errors |
+| `14-tl9-dependency-down-ticket.md` | TL-9: 503 ticket |
 
 ## How the user works
 - They build the code; explain steps, write code only on request.

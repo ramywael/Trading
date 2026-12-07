@@ -6,7 +6,6 @@
 - DLT stores bad JSON as base64.
 - Two SELLs at once can both pass the holdings check (check-then-act); fix with a Saga reservation.
 - Kafka consumers aren't idempotent: dedupe by `orderId`.
-- order-service: market-data or user-service **down** gives a 500, not a 503.
 - Paginate `/orders/my-orders` (a `Slice`).
 - The order flow across services needs a **Saga** (compensate with `addMoney`) plus an **outbox** for Kafka events. Neither is built.
 - Also missing: rate limiting, trading hours, profiles; gateway and Kafka tests.
