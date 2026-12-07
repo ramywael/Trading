@@ -8,6 +8,7 @@ import com.trading.portfolioservice.repository.HoldingRepository;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -19,7 +20,7 @@ import java.util.*;
 public class PortfolioService {
 
 
-    private HoldingRepository portfolioRepository;
+    private HoldingRepository holdingRepository;
     private MarketDataClient marketDataClient;
 
     /*
@@ -51,7 +52,7 @@ public class PortfolioService {
 
         // Every stock the user currently owns, one row per symbol.
         // Example: [AAPL (qty 15, avg 160, invested 2400), TSLA (qty 5, avg 200, invested 1000)]
-        List<Holding> userHoldings = portfolioRepository.findByUserId(userId);
+        List<Holding> userHoldings = holdingRepository.findByUserIdAndQuantityGreaterThan(userId,0);
 
         List<Map<String, Object>> portfolioItems = new ArrayList<>();
 
@@ -159,12 +160,27 @@ public class PortfolioService {
     }
 
 
-    public void checkHoldings(String userId,String symbol,int quantity){
-        int owned= portfolioRepository.findByUserIdAndSymbol(userId, symbol).map(Holding::getQuantity).orElse(0);
-        if(owned < quantity){
-            throw  new BusinessException(PortfolioErrorCode.INSUFFICIENT_SHARES,symbol,owned,quantity);
+    // TL-11B: removes the shares atomically; 0 rows = not enough shares (or no holding at all)
+    @Transactional
+    public void sellShares(String userId,String symbol,int quantity){
+
+
+        if (holdingRepository.removeShares(userId, symbol, quantity) == 0) {
+            int owned = holdingRepository.findByUserIdAndSymbol(userId, symbol).map(holding -> holding.getQuantity()).orElse(0);
+            throw new BusinessException(PortfolioErrorCode.INSUFFICIENT_SHARES, symbol, owned, quantity);
         }
+
     }
 
+
+
+    @Transactional
+    public void restoreShares(String userId,String symbol,int quantity){
+        if (holdingRepository.restoreShares(userId, symbol, quantity) == 0) {
+            log.error("Restore failed: no holding {} for user {} ({} shares)", symbol, userId, quantity);
+            throw new BusinessException(PortfolioErrorCode.HOLDING_NOT_FOUND, symbol);
+        }
+
+    }
 
 }

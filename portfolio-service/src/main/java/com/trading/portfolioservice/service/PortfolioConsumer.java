@@ -1,10 +1,8 @@
 package com.trading.portfolioservice.service;
 
 
-import com.trading.common.exception.BusinessException;
 import com.trading.portfolioservice.entity.Holding;
 import com.trading.portfolioservice.entity.ProcessedEvent;
-import com.trading.portfolioservice.exception.PortfolioErrorCode;
 import com.trading.portfolioservice.repository.HoldingRepository;
 import com.trading.portfolioservice.repository.ProcessedEventRepository;
 import lombok.AllArgsConstructor;
@@ -52,10 +50,9 @@ public class PortfolioConsumer {
 
         log.info("Updating Portfolio - user: {} {} x {} at {}", userId, symbol, quantity, price);
 
+        // TL-11B: a SELL already removed its shares in POST /sell (before the money), so only BUY changes holdings here
         if (type.equalsIgnoreCase("buy")) {
             addHolding(userId, price, symbol, quantity);
-        } else if (type.equalsIgnoreCase("sell")) {
-            removeHolding(userId, symbol, quantity);
         }
 
         // Two duplicates at the same moment: the second INSERT fails on the primary key,
@@ -105,35 +102,5 @@ public class PortfolioConsumer {
 
         holdingRepository.save(holding);
         log.info("Stock Updated: {} {} shares of {}", userId, holding.getQuantity(), symbol);
-    }
-
-
-    private void removeHolding(String userId, String symbol, int quantity) {
-        Holding holding = holdingRepository.findByUserIdAndSymbol(userId, symbol)
-                .orElseThrow(() -> new BusinessException(
-                        PortfolioErrorCode.HOLDING_NOT_FOUND,symbol
-                ));
-
-        if (holding.getQuantity() < quantity) {
-            throw new BusinessException(PortfolioErrorCode.INSUFFICIENT_SHARES,symbol,holding.getQuantity(),quantity);
-        }
-
-
-        int newQuantity = holding.getQuantity() - quantity;
-
-        if (newQuantity == 0) {
-            holdingRepository.delete(holding);
-            log.info("Holding remove: {} sold all {}", userId, symbol);
-        } else {
-            BigDecimal newTotalInvested = holding.getAverageBuyPrice()
-                    .multiply(BigDecimal.valueOf(newQuantity));
-
-            holding.setQuantity(newQuantity);
-            holding.setTotalInvested(newTotalInvested);
-            holdingRepository.save(holding);
-
-            log.info("Holding Reduces : {} now has {} shares of {}", userId, newQuantity, symbol);
-        }
-
     }
 }

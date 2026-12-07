@@ -7,7 +7,7 @@ Spring Boot microservices. Notes: `docs/notes/`. **Read only the topic's file**;
 | `01-project-overview.md` | Modules, ports, topics |
 | `02-error-handling-status.md` | Steps, **current step** |
 | `03-error-handling-design.md` | Design |
-| `04-step6-feign.md` | Step 6: Feign decoder |
+| `04-step6-feign.md` | Feign decoder |
 | `05-local-environment.md` | Setup |
 | `06-testing-postman.md` | Tests |
 | `07-known-issues.md` | Bugs, to-dos |
@@ -16,11 +16,12 @@ Spring Boot microservices. Notes: `docs/notes/`. **Read only the topic's file**;
 | `10-step7-kafka-ticket.md` | Step 7 |
 | `11-kafka-concepts-qa.md` | Kafka Q&A |
 | `12-step7-strategy-autoconfig.md` | Strategy |
-| `13-step8-gateway-errors.md` | Step 8: gateway |
-| `14-tl9-dependency-down-ticket.md` | TL-9 ticket |
-| `15-tl10-idempotent-consumer-ticket.md` | TL-10 ticket |
+| `13-step8-gateway-errors.md` | Gateway |
+| `14-tl9-dependency-down-ticket.md` | TL-9 |
+| `15-tl10-idempotent-consumer-ticket.md` | TL-10 |
 | `16-tl11-saga-ticket.md` | TL-11 Saga |
 | `17-tl11a-outbox-ticket.md` | TL-11A Outbox |
+| `18-tl11b-sell-reorder-ticket.md` | TL-11B SELL |
 
 ## How the user works
 - They build the code; explain steps, write code only on request.

@@ -4,10 +4,9 @@
 - **Security:** `jwt.secret` is committed (public repo). Move it to `application-local.yaml` and rotate it.
 - Gateway: a 504 or 405 comes out as 500 `INTERNAL_ERROR`.
 - DLT stores bad JSON as base64.
-- Two SELLs at once can both pass the holdings check (check-then-act); fix with a Saga reservation.
 - notification-service isn't idempotent (duplicate emails).
 - Paginate `/orders/my-orders` (a `Slice`).
-- **Saga** ([16](16-tl11-saga-ticket.md)): outbox done (11A); SELL reorder (11B) and compensation (11C) not built. If saving EXECUTED fails after the deduct, the order is FAILED but the money is gone.
+- **Saga** ([16](16-tl11-saga-ticket.md)): 11A outbox and 11B SELL reorder done; 11C not built. Gaps: saving EXECUTED fails after the deduct (money gone); a credit timeout (unknown result) still restores shares; a failed restore loses them.
 - Two outbox relays (two instances) publish the same row twice; the consumer dedupes. Fix: `FOR UPDATE SKIP LOCKED`. Sent rows are never cleaned.
 - Also missing: rate limiting, trading hours, profiles; gateway and Kafka tests.
 

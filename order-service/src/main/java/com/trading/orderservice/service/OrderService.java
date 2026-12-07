@@ -87,9 +87,16 @@ public class OrderService {
             if (orderRequest.getOrderType() == OrderType.BUY) {
                 userServiceClient.deductMoney(orderRequest.getUserId(), totalAmount);
             } else {
-                // TL-8: check shares BEFORE paying; a 422 lands in the catch below -> order FAILED
-                portfolioServiceClient.checkHoldings(savedOrder.getUserId(), savedOrder.getSymbol(), savedOrder.getQuantity());
-                userServiceClient.creditFunds(orderRequest.getUserId(), totalAmount);
+
+                // TL-11B: remove the shares first (a 422 lands in the outer catch -> FAILED), then pay (pivot)
+                portfolioServiceClient.sellShares(savedOrder.getUserId(), savedOrder.getSymbol(), savedOrder.getQuantity());
+                try{
+                    userServiceClient.creditFunds(orderRequest.getUserId(), totalAmount);
+
+                } catch (Exception e) {
+                    portfolioServiceClient.restoreShares(savedOrder.getUserId(), savedOrder.getSymbol(), savedOrder.getQuantity());
+                    throw e;
+                }
             }
 
             savedOrder.setOrderStatus(OrderStatus.EXECUTED);

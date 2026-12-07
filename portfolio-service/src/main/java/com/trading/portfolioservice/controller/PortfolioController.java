@@ -37,16 +37,24 @@ public class PortfolioController {
     }
 
 
-    // Internal (order-service, before a SELL): 200 if the user owns enough, else 422 INSUFFICIENT_SHARES.
-    // The gateway routes only /me, so clients can't reach this.
-    @GetMapping("/{userId}/holdings/{symbol}/check")
-    public ResponseEntity<Void> checkHoldings(@PathVariable String userId,
-                                        @PathVariable String symbol,
-                                        @RequestParam Integer quantity) {
-        portfolioService.checkHoldings(userId, symbol, quantity);
 
+
+
+    // Internal (order-service SELL saga). The gateway routes only /me, so clients can't reach these.
+    @PostMapping("/{userId}/holdings/{symbol}/sell")
+    public ResponseEntity<Void> sellShares(@PathVariable String userId, @PathVariable String symbol,
+                                           @RequestParam int quantity) {
+        portfolioService.sellShares(userId, symbol, quantity);
         return ResponseEntity.ok().build();
-
     }
 
+
+    // Internal (order-service SELL saga). The gateway routes only /me, so clients can't reach these.
+    @PostMapping("/{userId}/holdings/{symbol}/restore")
+    public ResponseEntity<Void> restoreShares(@PathVariable String userId, @PathVariable String symbol,
+                                           @RequestParam int quantity) {
+        portfolioService.restoreShares(userId, symbol, quantity);
+
+        return ResponseEntity.ok().build();
+    }
 }
