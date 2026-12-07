@@ -3,6 +3,7 @@ package com.trading.orderservice.service;
 
 import com.trading.common.exception.BusinessException;
 import com.trading.orderservice.client.MarketDataClient;
+import com.trading.orderservice.client.PortfolioServiceClient;
 import com.trading.orderservice.client.UserServiceClient;
 import com.trading.orderservice.dto.OrderRequest;
 import com.trading.orderservice.entity.Order;
@@ -29,6 +30,7 @@ public class OrderService {
     private final OrderRepository orderRepository;
     private final MarketDataClient marketDataClient;
     private final UserServiceClient userServiceClient;
+    private final PortfolioServiceClient portfolioServiceClient;
 
     private static final String ORDER_EXECUTED_TOPIC = "order.executed";
     private static final String ORDER_FAILED_TOPIC = "order.failed";
@@ -85,6 +87,8 @@ public class OrderService {
             if (orderRequest.getOrderType() == OrderType.BUY) {
                 userServiceClient.deductMoney(orderRequest.getUserId(), totalAmount);
             } else {
+                // TL-8: check shares BEFORE paying; a 422 lands in the catch below -> order FAILED
+                portfolioServiceClient.checkHoldings(savedOrder.getUserId(), savedOrder.getSymbol(), savedOrder.getQuantity());
                 userServiceClient.creditFunds(orderRequest.getUserId(), totalAmount);
             }
 

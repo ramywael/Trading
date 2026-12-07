@@ -4,11 +4,11 @@ Call user-service directly: `http://localhost:8080/api/v1/users`.
 
 | Request | Expected |
 |---|---|
-| Register a duplicate email | 409 `EMAIL_ALREADY_EXISTS` |
+| Duplicate email | 409 `EMAIL_ALREADY_EXISTS` |
 | Register `{"email":"bad","password":"1"}` | 400 `VALIDATION_FAILED` + `errors` |
 | Broken JSON | 400 `MALFORMED_REQUEST` |
 | GET `/register` | 405 `METHOD_NOT_ALLOWED` |
-| Login with a wrong password, or an unknown email | 401 `INVALID_CREDENTIALS` (identical bodies) |
+| Wrong password, or unknown email | 401 `INVALID_CREDENTIALS` (same body) |
 | GET `/does-not-exist` | 404 `USER_NOT_FOUND` |
 | POST `/{userId}/funds/deduct?amount=999999` | 422 `INSUFFICIENT_BALANCE` |
 | Refresh the same token twice | 401 `REFRESH_TOKEN_REUSED` |
@@ -26,7 +26,8 @@ Gateway `:8000`: Bearer `{{accessToken}}`, never send `X-User-Id`.
 | `/market/stocks/XXXX` or order `XXXX` | 404 `STOCK_NOT_FOUND` |
 | Missing or other user's order | 404 `ORDER_NOT_FOUND` |
 | POST `/api/v1/orders` with `{"symbol":"COMI","quantity":10,"orderType":"BUY"}` | EXECUTED |
-| The same order with quantity 1000000 | FAILED, reason `Insufficient balance…` |
+| Quantity 1000000 | FAILED, `Insufficient balance…` |
+| SELL 50 TMGH, owning none | FAILED, `Insufficient shares…` |
 | GET `/api/v1/portfolio/me` | Holdings |
 
 Gateway rows: [collection](../postman/step8-gateway-errors.postman_collection.json), passed 2026-12-06.

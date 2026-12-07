@@ -23,6 +23,6 @@
 - bad JSON goes to the DLT with no retries
 - normal events are unchanged
 
-**Out of scope:** TL-8 (check holdings before a SELL), skipping retries for `BusinessException`, DLT replay, `@RetryableTopic`.
+**Out of scope:** TL-8 (holdings check before a SELL; done after Step 9), skipping retries for `BusinessException`, DLT replay, `@RetryableTopic`.
 
 Concepts and Q&A: [11](11-kafka-concepts-qa.md).

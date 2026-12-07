@@ -1,7 +1,9 @@
 package com.trading.portfolioservice.service;
 
+import com.trading.common.exception.BusinessException;
 import com.trading.portfolioservice.client.MarketDataClient;
 import com.trading.portfolioservice.entity.Holding;
+import com.trading.portfolioservice.exception.PortfolioErrorCode;
 import com.trading.portfolioservice.repository.HoldingRepository;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -9,10 +11,7 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 @Service
 @Slf4j
@@ -159,6 +158,13 @@ public class PortfolioService {
 
     }
 
+
+    public void checkHoldings(String userId,String symbol,int quantity){
+        int owned= portfolioRepository.findByUserIdAndSymbol(userId, symbol).map(Holding::getQuantity).orElse(0);
+        if(owned < quantity){
+            throw  new BusinessException(PortfolioErrorCode.INSUFFICIENT_SHARES,symbol,owned,quantity);
+        }
+    }
 
 
 }

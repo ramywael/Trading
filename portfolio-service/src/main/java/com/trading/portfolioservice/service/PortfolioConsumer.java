@@ -1,7 +1,9 @@
 package com.trading.portfolioservice.service;
 
 
+import com.trading.common.exception.BusinessException;
 import com.trading.portfolioservice.entity.Holding;
+import com.trading.portfolioservice.exception.PortfolioErrorCode;
 import com.trading.portfolioservice.repository.HoldingRepository;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -93,12 +95,12 @@ public class PortfolioConsumer {
 
     private void removeHolding(String userId, String symbol, int quantity) {
         Holding holding = holdingRepository.findByUserIdAndSymbol(userId, symbol)
-                .orElseThrow(() -> new RuntimeException(
-                        "Holding Not Found" + symbol
+                .orElseThrow(() -> new BusinessException(
+                        PortfolioErrorCode.HOLDING_NOT_FOUND,symbol
                 ));
 
         if (holding.getQuantity() < quantity) {
-            throw new RuntimeException("Insufficient Shares To Sell");
+            throw new BusinessException(PortfolioErrorCode.INSUFFICIENT_SHARES,symbol,holding.getQuantity(),quantity);
         }
 
 

@@ -39,7 +39,7 @@ spring:
 server:
   port: 8083
 
-# Base URLs for the Feign clients (MarketDataClient, UserServiceClient)
+# Base URLs for the Feign clients (MarketDataClient, UserServiceClient, PortfolioServiceClient)
 user:
   service:
     url: ${USER_SERVICE_URL:http://localhost:8080}
@@ -47,6 +47,10 @@ user:
 market:
   service:
     url: ${MARKET_SERVICE_URL:http://localhost:8082}
+
+portfolio:
+  service:
+    url: ${PORTFOLIO_SERVICE_URL:http://localhost:8084}
 
 management:
   endpoints:
